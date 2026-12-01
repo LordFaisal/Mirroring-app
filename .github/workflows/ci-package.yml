@@ -52,6 +52,9 @@ jobs:
           cp "desktop/target/release/${{ matrix.bin }}" dist/
           cp desktop/ui/* dist/ui/
           cp android-server/build/mirroring-server.dex dist/android-server/build/
+          cp desktop/scripts/Start-Mirroring-Studio.bat dist/
+          cp desktop/scripts/start-macos-linux.sh dist/
+          chmod +x dist/start-macos-linux.sh
           cp README.md dist/
       - uses: actions/upload-artifact@v4
         with:

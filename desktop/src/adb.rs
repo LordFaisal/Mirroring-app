@@ -19,11 +19,34 @@ pub fn adb_binary() -> String {
     if let Ok(path) = std::env::var("ADB_PATH") {
         return path;
     }
-    let sdk_adb = "/opt/android-sdk/platform-tools/adb";
-    if Path::new(sdk_adb).exists() {
-        return sdk_adb.to_string();
+    let mut candidates = vec![
+        std::path::PathBuf::from("platform-tools/adb.exe"),
+        std::path::PathBuf::from("platform-tools/adb"),
+        std::path::PathBuf::from("/opt/android-sdk/platform-tools/adb"),
+    ];
+    if let Ok(local_app_data) = std::env::var("LOCALAPPDATA") {
+        candidates.push(
+            Path::new(&local_app_data)
+                .join("Android")
+                .join("Sdk")
+                .join("platform-tools")
+                .join("adb.exe"),
+        );
     }
-    "adb".to_string()
+    if let Ok(home) = std::env::var("HOME") {
+        candidates.push(Path::new(&home).join("Library/Android/sdk/platform-tools/adb"));
+        candidates.push(Path::new(&home).join("Android/Sdk/platform-tools/adb"));
+    }
+    for c in candidates {
+        if c.exists() {
+            return c.to_string_lossy().into_owned();
+        }
+    }
+    if cfg!(windows) {
+        "adb.exe".to_string()
+    } else {
+        "adb".to_string()
+    }
 }
 
 pub async fn list_devices() -> Result<Vec<AdbDevice>> {
