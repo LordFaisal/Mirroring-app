@@ -71,4 +71,10 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
         run: |
+          gh release view v0.2.0 >/dev/null 2>&1 || \
+            gh release create v0.2.0 \
+              --title "Mirroring Studio v0.2.0 (Windows, macOS & Linux)" \
+              --notes "1. Download **mirroring-studio-windows-x64.zip** and extract all files.
+          2. Double-click **Start-Mirroring-Studio.bat** (auto-configures Android ADB, starts the engine on your PC, and opens Mirroring Studio in your browser).
+          3. On macOS/Linux, extract and run \`./start-macos-linux.sh\`." || true
           gh release upload v0.2.0 "${{ matrix.artifact }}.zip" --clobber
