@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mirroring App — Native Resolution &amp; 60–120+ FPS</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-dot"></div>
+        <div>
+          <h1>Mirroring App</h1>
+          <p class="subtitle">Native Res • 60–120+ FPS</p>
+        </div>
+      </div>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Devices</h2>
+          <button id="refreshBtn" class="btn-secondary" type="button">Refresh</button>
+        </div>
+        <div id="deviceList" class="device-list">
+          <div class="empty-state">Scanning for ADB &amp; AirPlay devices…</div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Stream Settings</h2>
+        <label class="field">
+          <span>Target FPS</span>
+          <select id="fpsSelect">
+            <option value="0" selected>Phone Native FPS (60 / 90 / 120Hz)</option>
+            <option value="60">60 FPS</option>
+            <option value="90">90 FPS</option>
+            <option value="120">120 FPS</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Bitrate</span>
+          <select id="bitrateSelect">
+            <option value="8000000">8 Mbps</option>
+            <option value="16000000" selected>16 Mbps (Recommended)</option>
+            <option value="24000000">24 Mbps (Ultra)</option>
+            <option value="32000000">32 Mbps (Max)</option>
+          </select>
+        </label>
+      </section>
+
+      <section class="panel">
+        <h2>Quick Controls</h2>
+        <div class="btn-grid">
+          <button class="btn-action" data-key="4" type="button">Back</button>
+          <button class="btn-action" data-key="3" type="button">Home</button>
+          <button class="btn-action" data-key="187" type="button">Recents</button>
+          <button class="btn-action" data-key="26" type="button">Power</button>
+        </div>
+        <button id="disconnectBtn" class="btn-danger" type="button" disabled>Disconnect</button>
+      </section>
+
+      <section class="panel hud-panel">
+        <h2>Live Telemetry</h2>
+        <div class="hud-grid">
+          <div><span class="label">Status</span><strong id="hudStatus">Idle</strong></div>
+          <div><span class="label">Resolution</span><strong id="hudRes">—</strong></div>
+          <div><span class="label">Stream FPS</span><strong id="hudFps">—</strong></div>
+          <div><span class="label">Codec</span><strong id="hudCodec">—</strong></div>
+        </div>
+      </section>
+    </aside>
+
+    <main class="stage">
+      <div id="stagePlaceholder" class="placeholder">
+        <div class="placeholder-card">
+          <h3>Connect a Phone to Mirror</h3>
+          <p><strong>Android:</strong> Connect via USB (USB Debugging ON) and click your device on the left.</p>
+          <p><strong>iOS:</strong> Open Control Center → Screen Mirroring → <code>MirroringApp-PC</code> (pair ESP32 BLE HID for mouse control).</p>
+        </div>
+      </div>
+      <canvas id="screenCanvas" class="hidden"></canvas>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

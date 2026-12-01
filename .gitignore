@@ -1,0 +1,12 @@
+# Rust build output
+desktop/target/
+
+# Android compiled classes (keep prebuilt DEX optional or rebuild via ./build.sh)
+android-server/build/classes/
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
