@@ -1,0 +1,59 @@
+name: Build, Test & Package
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test-rust-and-dex:
+    name: Rust Tests & Android DEX Verification
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop
+      - name: Run Rust test suite
+        working-directory: desktop
+        run: cargo test --locked
+
+  package-desktop:
+    name: Package Desktop Studio (${{ matrix.os }})
+    needs: test-rust-and-dex
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            artifact: mirroring-studio-linux-x64
+            bin: mirroring-desktop
+          - os: windows-latest
+            artifact: mirroring-studio-windows-x64
+            bin: mirroring-desktop.exe
+          - os: macos-latest
+            artifact: mirroring-studio-macos-arm64
+            bin: mirroring-desktop
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop
+      - name: Build release binary
+        working-directory: desktop
+        run: cargo build --release --locked
+      - name: Assemble portable bundle
+        shell: bash
+        run: |
+          mkdir -p dist/ui dist/android-server/build
+          cp "desktop/target/release/${{ matrix.bin }}" dist/
+          cp desktop/ui/* dist/ui/
+          cp android-server/build/mirroring-server.dex dist/android-server/build/
+          cp README.md dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: dist/

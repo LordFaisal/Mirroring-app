@@ -3,83 +3,172 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mirroring App — Native Resolution &amp; 60–120+ FPS</title>
+  <meta name="description" content="Low-latency cross-platform Android and iOS screen mirroring and mouse/keyboard control at native resolution and 60–144 FPS." />
+  <title>Mirroring Studio — Native Resolution &amp; 60–144 FPS Mobile Control</title>
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
-  <div class="app-shell">
-    <aside class="sidebar">
-      <div class="brand">
-        <div class="brand-dot"></div>
-        <div>
-          <h1>Mirroring App</h1>
-          <p class="subtitle">Native Res • 60–120+ FPS</p>
+  <div class="studio-layout">
+    <aside class="control-dock" aria-label="Device and stream controls">
+      <header class="dock-header">
+        <div class="brand-group">
+          <span id="statusLed" class="status-led" aria-hidden="true"></span>
+          <div>
+            <h1>Mirroring Studio</h1>
+            <p id="statusLabel" class="brand-meta">Connecting to local engine…</p>
+          </div>
         </div>
-      </div>
+        <button id="toggleHudBtn" class="btn-subtle" type="button" title="Toggle live telemetry bar">HUD</button>
+      </header>
 
-      <section class="panel">
-        <div class="panel-header">
-          <h2>Devices</h2>
-          <button id="refreshBtn" class="btn-secondary" type="button">Refresh</button>
+      <!-- Android Devices & Wireless ADB -->
+      <section class="section-block" aria-labelledby="heading-android">
+        <div class="section-title-row">
+          <h2 id="heading-android">Android (ADB USB &amp; Wi-Fi)</h2>
+          <button id="refreshDevicesBtn" class="btn-subtle" type="button">Scan</button>
         </div>
-        <div id="deviceList" class="device-list">
-          <div class="empty-state">Scanning for ADB &amp; AirPlay devices…</div>
+        <div id="androidDeviceList" class="device-stack">
+          <div class="device-tag">Scanning ADB devices…</div>
+        </div>
+        <div class="inline-input-row">
+          <input id="wirelessIpInput" type="text" placeholder="Wi-Fi IP (e.g. 192.168.1.42:5555)" aria-label="Wireless ADB IP address" />
+          <button id="connectWirelessBtn" type="button">Pair IP</button>
         </div>
       </section>
 
-      <section class="panel">
-        <h2>Stream Settings</h2>
-        <label class="field">
-          <span>Target FPS</span>
-          <select id="fpsSelect">
-            <option value="0" selected>Phone Native FPS (60 / 90 / 120Hz)</option>
-            <option value="60">60 FPS</option>
-            <option value="90">90 FPS</option>
-            <option value="120">120 FPS</option>
-          </select>
+      <!-- iOS Mirroring & Control -->
+      <section class="section-block" aria-labelledby="heading-ios">
+        <div class="section-title-row">
+          <h2 id="heading-ios">iOS (AirPlay &amp; ReplayKit USB)</h2>
+          <button id="connectIosBtn" class="btn-accent" type="button">Open Receiver</button>
+        </div>
+        <div id="iosStatusInfo" class="device-tag">AirPlay: MirroringApp-PC • USB Port 27184</div>
+        <div class="form-grid">
+          <label class="field-label full-span">
+            <span>iOS Mouse Control Backend</span>
+            <select id="iosControlMode">
+              <option value="hid" selected>BLE HID Bridge (ESP32-S3 Serial)</option>
+              <option value="wda">WebDriverAgent (USB / Wi-Fi HTTP)</option>
+              <option value="none">View Only (No Mouse Injection)</option>
+            </select>
+          </label>
+          <label id="hidPortGroup" class="field-label full-span">
+            <span>ESP32-S3 Serial Port</span>
+            <select id="serialPortSelect">
+              <option value="">No USB serial dongle detected</option>
+            </select>
+          </label>
+          <label id="wdaEndpointGroup" class="field-label full-span hidden">
+            <span>WebDriverAgent Endpoint</span>
+            <input id="wdaEndpointInput" type="text" value="127.0.0.1:8100" />
+          </label>
+        </div>
+      </section>
+
+      <!-- Stream Profile & Presets -->
+      <section class="section-block" aria-labelledby="heading-profile">
+        <h2 id="heading-profile">Stream Profile</h2>
+        <div class="form-grid">
+          <label class="field-label full-span">
+            <span>Preset</span>
+            <select id="presetSelect">
+              <option value="native" selected>Native Balanced (Auto Hz • 16 Mbps)</option>
+              <option value="esports">Esports 120Hz Low-Latency (24 Mbps)</option>
+              <option value="cinema">Ultra Native H.265 (32 Mbps)</option>
+              <option value="wifi">Wi-Fi Saver 60Hz (8 Mbps)</option>
+            </select>
+          </label>
+          <label class="field-label">
+            <span>Frame Rate</span>
+            <select id="fpsSelect">
+              <option value="0" selected>Phone Native Hz</option>
+              <option value="60">60 FPS</option>
+              <option value="90">90 FPS</option>
+              <option value="120">120 FPS</option>
+              <option value="144">144 FPS</option>
+            </select>
+          </label>
+          <label class="field-label">
+            <span>Video Codec</span>
+            <select id="codecSelect">
+              <option value="1" selected>H.264 (AVC)</option>
+              <option value="2">H.265 (HEVC)</option>
+            </select>
+          </label>
+          <label class="field-label full-span">
+            <span>Max Bitrate</span>
+            <select id="bitrateSelect">
+              <option value="8000000">8 Mbps</option>
+              <option value="16000000" selected>16 Mbps</option>
+              <option value="24000000">24 Mbps</option>
+              <option value="32000000">32 Mbps</option>
+            </select>
+          </label>
+        </div>
+        <label class="toggle-row">
+          <span>Stream Device Audio (Android 11+)</span>
+          <input id="audioToggle" type="checkbox" checked />
         </label>
-        <label class="field">
-          <span>Bitrate</span>
-          <select id="bitrateSelect">
-            <option value="8000000">8 Mbps</option>
-            <option value="16000000" selected>16 Mbps (Recommended)</option>
-            <option value="24000000">24 Mbps (Ultra)</option>
-            <option value="32000000">32 Mbps (Max)</option>
-          </select>
+        <label class="toggle-row">
+          <span>Turn Phone OLED Off While Mirroring</span>
+          <input id="screenOffToggle" type="checkbox" />
         </label>
       </section>
 
-      <section class="panel">
-        <h2>Quick Controls</h2>
-        <div class="btn-grid">
-          <button class="btn-action" data-key="4" type="button">Back</button>
-          <button class="btn-action" data-key="3" type="button">Home</button>
-          <button class="btn-action" data-key="187" type="button">Recents</button>
-          <button class="btn-action" data-key="26" type="button">Power</button>
+      <!-- Hardware Navigation & Clipboard -->
+      <section class="section-block" aria-labelledby="heading-controls">
+        <h2 id="heading-controls">Hardware &amp; Clipboard</h2>
+        <div class="hw-grid">
+          <button class="hw-key-btn" data-key="4" type="button">Back</button>
+          <button class="hw-key-btn" data-key="3" type="button">Home</button>
+          <button class="hw-key-btn" data-key="187" type="button">Recents</button>
+          <button class="hw-key-btn" data-key="25" type="button">Vol −</button>
+          <button class="hw-key-btn" data-key="24" type="button">Vol +</button>
+          <button class="hw-key-btn" data-key="26" type="button">Power</button>
         </div>
-        <button id="disconnectBtn" class="btn-danger" type="button" disabled>Disconnect</button>
-      </section>
-
-      <section class="panel hud-panel">
-        <h2>Live Telemetry</h2>
-        <div class="hud-grid">
-          <div><span class="label">Status</span><strong id="hudStatus">Idle</strong></div>
-          <div><span class="label">Resolution</span><strong id="hudRes">—</strong></div>
-          <div><span class="label">Stream FPS</span><strong id="hudFps">—</strong></div>
-          <div><span class="label">Codec</span><strong id="hudCodec">—</strong></div>
+        <div class="inline-input-row">
+          <input id="clipboardInput" type="text" placeholder="Type or paste text to phone…" aria-label="Text or clipboard to send to phone" />
+          <button id="sendClipboardBtn" type="button">Paste</button>
         </div>
+        <div id="phoneClipboardBox" class="clipboard-preview hidden" title="Latest text copied on phone"></div>
       </section>
     </aside>
 
-    <main class="stage">
-      <div id="stagePlaceholder" class="placeholder">
-        <div class="placeholder-card">
-          <h3>Connect a Phone to Mirror</h3>
-          <p><strong>Android:</strong> Connect via USB (USB Debugging ON) and click your device on the left.</p>
-          <p><strong>iOS:</strong> Open Control Center → Screen Mirroring → <code>MirroringApp-PC</code> (pair ESP32 BLE HID for mouse control).</p>
+    <main id="viewportStage" class="viewport-stage">
+      <div id="toastBanner" class="toast-banner hidden" role="status" aria-live="polite"></div>
+
+      <div id="telemetryBar" class="telemetry-bar">
+        <div class="metric"><span>RES</span><strong id="hudRes">—</strong></div>
+        <div class="metric"><span>FPS</span><strong id="hudFps">—</strong></div>
+        <div class="metric"><span>BITRATE</span><strong id="hudBitrate">—</strong></div>
+        <div class="metric"><span>CODEC</span><strong id="hudCodec">—</strong></div>
+        <div class="metric"><span>DROPPED</span><strong id="hudDropped">0</strong></div>
+      </div>
+
+      <div id="onboardingCard" class="stage-onboarding">
+        <h3>Ready for Native-Resolution Mirroring</h3>
+        <div class="onboarding-steps">
+          <p><strong>Android (60–144 FPS + Direct Touch):</strong> Enable <code>USB Debugging</code>, connect via USB or Wi-Fi IP, and click <strong>Mirror</strong> in the sidebar.</p>
+          <p><strong>iOS (60 FPS Native Aspect):</strong> Click <strong>Open Receiver</strong>, then choose <code>MirroringApp-PC</code> in iPhone Control Center → Screen Mirroring (or start the <code>ios-companion</code> USB ReplayKit broadcast).</p>
+          <p><strong>Shortcuts on Stream:</strong> Left-drag to swipe, Right-click for <code>Back</code>, Middle-click for <code>Home</code>, hold <code>Alt</code> + drag for two-finger pinch-zoom, or type directly on your keyboard.</p>
+        </div>
+        <div class="onboarding-cta">
+          <button id="launchSimBtn" class="btn-accent" type="button">Launch 120Hz Interactive Test Phone</button>
         </div>
       </div>
-      <canvas id="screenCanvas" class="hidden"></canvas>
+
+      <div id="canvasWrapper" class="canvas-wrapper hidden">
+        <canvas id="screenCanvas" tabindex="0" aria-label="Mirrored mobile phone screen"></canvas>
+        <div id="pinchMirrorDot" class="pinch-dot hidden"></div>
+      </div>
+
+      <div id="stageToolbar" class="stage-toolbar hidden">
+        <button id="rotateViewBtn" type="button" title="Rotate virtual/device orientation">Rotate</button>
+        <button id="muteAudioBtn" type="button">Mute Audio</button>
+        <button id="requestKeyframeBtn" type="button" title="Force instant IDR keyframe">Sync Frame</button>
+        <button id="fullscreenBtn" type="button">Fullscreen</button>
+        <button id="disconnectStreamBtn" class="btn-danger" type="button">Disconnect</button>
+      </div>
     </main>
   </div>
 
