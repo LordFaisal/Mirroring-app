@@ -3,7 +3,11 @@ name: Build, Test & Package
 on:
   push:
     branches: [main]
+    tags: ["v*"]
   pull_request:
+
+permissions:
+  contents: write
 
 jobs:
   test-rust-and-dex:
@@ -45,7 +49,7 @@ jobs:
       - name: Build release binary
         working-directory: desktop
         run: cargo build --release --locked
-      - name: Assemble portable bundle
+      - name: Assemble portable zip bundle
         shell: bash
         run: |
           mkdir -p dist/ui dist/android-server/build
@@ -56,7 +60,15 @@ jobs:
           cp desktop/scripts/start-macos-linux.sh dist/
           chmod +x dist/start-macos-linux.sh
           cp README.md dist/
+          python3 -c "import shutil; shutil.make_archive('${{ matrix.artifact }}', 'zip', 'dist')"
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact }}
-          path: dist/
+          path: ${{ matrix.artifact }}.zip
+      - name: Attach zip to GitHub Release v0.2.0
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          gh release upload v0.2.0 "${{ matrix.artifact }}.zip" --clobber
